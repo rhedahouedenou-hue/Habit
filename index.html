@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairos — Forge du Caractère</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kairos">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #0f0f18;
+    --bg3: #141420;
+    --surface: #1a1a28;
+    --surface2: #22223a;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8e6f0;
+    --text2: #9890b0;
+    --text3: #6058808;
+    --gold: #c9a84c;
+    --gold2: #f0d080;
+    --pos: #4a9e7f;
+    --pos2: #6fd4aa;
+    --pos-bg: rgba(74,158,127,0.08);
+    --neg: #b05a5a;
+    --neg2: #e08888;
+    --neg-bg: rgba(176,90,90,0.08);
+    --neu: #7070b0;
+    --neu2: #a0a0e0;
+    --neu-bg: rgba(112,112,176,0.08);
+    --r: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 40px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: 4px;
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .logo span {
+    font-weight: 600;
+    font-style: normal;
+    color: var(--gold2);
+  }
+
+  .date-display {
+    font-size: 11px;
+    color: var(--text2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 16px 40px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--text2);
+    padding: 8px 20px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-radius: var(--r);
+    transition: all 0.2s;
+  }
+
+  .tab-btn:hover { color: var(--text); border-color: var(--border2); }
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+
+  /* SCORE BANNER */
+  .score-banner {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.5fr;
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .score-card {
+    background: var(--bg2);
+    padding: 20px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .score-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text2);
+  }
+
+  .score-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  .score-value.positive { color: var(--pos2); }
+  .score-value.negative { color: var(--neg2); }
+  .score-value.neutral { color: var(--neu2); }
+  .score-value.total { color: var(--gold2); }
+
+  .score-sub {
+    font-size: 10px;
+    color: var(--text2);
+  }
+
+  /* STREAK */
+  .streak-bar {
+    display: flex;
+    gap: 3px;
+    margin-top: 6px;
+  }
+
+  .streak-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border2);
+    transition: background 0.3s;
+  }
+  .streak-dot.on { background: var(--gold); }
+
+  /* MAIN */
+  main {
+    padding: 32px 40px;
+  }
+
+  /* DASHBOARD VIEW */
+  #view-dashboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px;
+  }
+
+  .column {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .col-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .col-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .col-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .pos-col .col-dot { background: var(--pos2); box-shadow: 0 0 8px var(--pos2); }
+  .neg-col .col-dot { background: var(--neg2); box-shadow: 0 0 8px var(--neg2); }
+  .neu-col .col-dot { background: var(--neu2); box-shadow: 0 0 8px var(--neu2); }
+
+  .col-name {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text2);
+  }
+
+  .pos-col .col-name { color: var(--pos2); }
+  .neg-col .col-name { color: var(--neg2); }
+  .neu-col .col-name { color: var(--neu2); }
+
+  .col-score-badge {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  .pos-col .col-score-badge { color: var(--pos2); }
+  .neg-col .col-score-badge { color: var(--neg2); }
+  .neu-col .col-score-badge { color: var(--neu2); }
+
+  /* HABIT ITEMS */
+  .habits-list {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 200px;
+  }
+
+  .habit-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .habit-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--border2);
+    transition: background 0.2s;
+  }
+
+  .pos-col .habit-item.done::before { background: var(--pos2); }
+  .neg-col .habit-item.done::before { background: var(--neg2); }
+  .neu-col .habit-item.done::before { background: var(--neu2); }
+
+  .habit-item.done { background: var(--surface2); border-color: var(--border2); }
+
+  .habit-check {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 1px solid var(--border2);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    transition: all 0.2s;
+  }
+
+  .pos-col .habit-item.done .habit-check { background: var(--pos); border-color: var(--pos2); color: white; }
+  .neg-col .habit-item.done .habit-check { background: var(--neg); border-color: var(--neg2); color: white; }
+  .neu-col .habit-item.done .habit-check { background: var(--neu); border-color: var(--neu2); color: white; }
+
+  .habit-info { flex: 1; min-width: 0; }
+
+  .habit-name {
+    font-size: 12px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .habit-item.done .habit-name { opacity: 0.6; text-decoration: line-through; }
+
+  .habit-meta {
+    font-size: 9px;
+    color: var(--text2);
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  .habit-weight {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .pos-col .habit-weight { color: var(--pos2); }
+  .neg-col .habit-weight { color: var(--neg2); }
+  .neu-col .habit-weight { color: var(--neu2); }
+
+  .habit-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .habit-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    padding: 0;
+  }
+
+  .habit-btn:hover { border-color: var(--neg2); color: var(--neg2); }
+  .habit-btn.edit:hover { border-color: var(--neu2); color: var(--neu2); }
+
+  /* ADD BUTTON */
+  .col-footer {
+    padding: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .add-btn {
+    width: 100%;
+    background: none;
+    border: 1px dashed var(--border2);
+    color: var(--text2);
+    padding: 10px;
+    border-radius: var(--r);
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .pos-col .add-btn:hover { border-color: var(--pos2); color: var(--pos2); }
+  .neg-col .add-btn:hover { border-color: var(--neg2); color: var(--neg2); }
+  .neu-col .add-btn:hover { border-color: var(--neu2); color: var(--neu2); }
+
+  /* PROGRESS BAR */
+  .col-progress {
+    height: 2px;
+    background: var(--border);
+    margin: 0 24px 16px;
+  }
+
+  .col-progress-fill {
+    height: 100%;
+    transition: width 0.4s ease;
+  }
+
+  .pos-col .col-progress-fill { background: var(--pos2); }
+  .neg-col .col-progress-fill { background: var(--neg2); }
+  .neu-col .col-progress-fill { background: var(--neu2); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 36px;
+    width: 440px;
+    max-width: 95vw;
+    transform: translateY(20px);
+    transition: transform 0.2s;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 300;
+    color: var(--gold2);
+    margin-bottom: 28px;
+    letter-spacing: 2px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+
+  .form-input, .form-select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: var(--r);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus, .form-select:focus { border-color: var(--gold); }
+  .form-select option { background: var(--bg3); }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .btn-primary {
+    flex: 1;
+    background: var(--gold);
+    color: var(--bg);
+    border: none;
+    padding: 12px;
+    border-radius: var(--r);
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: background 0.2s;
+  }
+
+  .btn-primary:hover { background: var(--gold2); }
+
+  .btn-secondary {
+    background: none;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    padding: 12px 20px;
+    border-radius: var(--r);
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--text2); color: var(--text); }
+
+  /* HISTORY VIEW */
+  #view-history { display: none; }
+
+  .history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .history-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--gold2);
+  }
+
+  .history-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 18px 20px;
+  }
+
+  .stat-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    color: var(--gold2);
+    font-weight: 300;
+  }
+
+  .history-days {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .history-days::-webkit-scrollbar { width: 3px; }
+  .history-days::-webkit-scrollbar-track { background: transparent; }
+  .history-days::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .history-day {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .history-day:hover { border-color: var(--border2); }
+
+  .hist-date {
+    font-size: 11px;
+    color: var(--text2);
+    letter-spacing: 1px;
+    min-width: 80px;
+  }
+
+  .hist-score {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 300;
+    min-width: 60px;
+  }
+
+  .hist-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .hist-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.5s;
+  }
+
+  .hist-habits {
+    font-size: 10px;
+    color: var(--text2);
+    min-width: 80px;
+    text-align: right;
+  }
+
+  /* CHART VIEW */
+  #view-chart { display: none; }
+
+  .chart-section {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+
+  .chart-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    color: var(--gold2);
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+  }
+
+  canvas {
+    width: 100%;
+    border-radius: 4px;
+  }
+
+  /* MINI CHART */
+  .mini-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 50px;
+    margin-top: 8px;
+  }
+
+  .mini-bar {
+    flex: 1;
+    border-radius: 2px;
+    min-height: 3px;
+    transition: height 0.3s;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text2);
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .empty-icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+    opacity: 0.4;
+  }
+
+  /* DISCIPLINE INDEX */
+  .discipline-ring {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+  }
+
+  .discipline-ring svg {
+    transform: rotate(-90deg);
+  }
+
+  .discipline-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .discipline-pct {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: var(--gold2);
+    line-height: 1;
+  }
+
+  .discipline-label {
+    font-size: 7px;
+    color: var(--text2);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* RADAR */
+  .radar-section {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .habit-item { animation: fadeIn 0.2s ease; }
+
+  /* NOTIFICATION */
+  .notif {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-left: 3px solid var(--gold);
+    border-radius: var(--r);
+    padding: 12px 18px;
+    font-size: 11px;
+    color: var(--text);
+    z-index: 9999;
+    letter-spacing: 1px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.25s;
+    pointer-events: none;
+  }
+
+  .notif.show { opacity: 1; transform: translateY(0); }
+
+  /* RECORD BADGE */
+  .record-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 9px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    main { padding: 20px; }
+    #view-dashboard { grid-template-columns: 1fr; }
+    header { padding: 16px 20px; }
+    .nav-tabs { padding: 12px 20px; overflow-x: auto; }
+    .score-banner { grid-template-columns: 1fr 1fr; }
+    .history-stats { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span>K</span>airos</div>
+  <div class="date-display" id="header-date"></div>
+</header>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="switchView('dashboard')">⬡ Tableau de bord</button>
+  <button class="tab-btn" onclick="switchView('history')">◫ Historique</button>
+  <button class="tab-btn" onclick="switchView('chart')">◈ Progression</button>
+</div>
+
+<div class="score-banner">
+  <div class="score-card">
+    <div class="score-label">Score Positif</div>
+    <div class="score-value positive" id="score-pos">0</div>
+    <div class="score-sub">habitudes accomplies</div>
+  </div>
+  <div class="score-card">
+    <div class="score-label">Score Négatif</div>
+    <div class="score-value negative" id="score-neg">0</div>
+    <div class="score-sub">habitudes cédées</div>
+  </div>
+  <div class="score-card">
+    <div class="score-label">Score Global</div>
+    <div class="score-value total" id="score-total">0</div>
+    <div class="score-sub">du jour</div>
+    <div class="streak-bar" id="streak-bar"></div>
+  </div>
+  <div class="score-card" style="display:flex;flex-direction:row;align-items:center;gap:20px;">
+    <div class="discipline-ring">
+      <svg width="80" height="80" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6"/>
+        <circle cx="40" cy="40" r="32" fill="none" stroke="var(--gold)" stroke-width="6"
+          stroke-dasharray="201" id="disc-arc" stroke-dashoffset="201" stroke-linecap="round"/>
+      </svg>
+      <div class="discipline-text">
+        <div class="discipline-pct" id="disc-pct">0%</div>
+        <div class="discipline-label">disc.</div>
+      </div>
+    </div>
+    <div>
+      <div class="score-label">Indice de Discipline</div>
+      <div style="font-size:11px;color:var(--text2);margin-top:4px;" id="disc-label">En attente...</div>
+      <div class="score-label" style="margin-top:10px;">Record Personnel</div>
+      <div style="font-size:11px;color:var(--gold);margin-top:2px;" id="record-score">—</div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- DASHBOARD -->
+  <div id="view-dashboard">
+    <!-- POSITIVES -->
+    <div class="column pos-col">
+      <div class="col-header">
+        <div class="col-title">
+          <div class="col-dot"></div>
+          <div class="col-name">Positives</div>
+        </div>
+        <div class="col-score-badge" id="col-score-pos">+0</div>
+      </div>
+      <div class="col-progress"><div class="col-progress-fill" id="prog-pos" style="width:0%"></div></div>
+      <div class="habits-list" id="list-pos"></div>
+      <div class="col-footer">
+        <button class="add-btn" onclick="openModal('Positive')">+ Ajouter une habitude</button>
+      </div>
+    </div>
+
+    <!-- NEGATIVES -->
+    <div class="column neg-col">
+      <div class="col-header">
+        <div class="col-title">
+          <div class="col-dot"></div>
+          <div class="col-name">Négatives</div>
+        </div>
+        <div class="col-score-badge" id="col-score-neg">-0</div>
+      </div>
+      <div class="col-progress"><div class="col-progress-fill" id="prog-neg" style="width:0%"></div></div>
+      <div class="habits-list" id="list-neg"></div>
+      <div class="col-footer">
+        <button class="add-btn" onclick="openModal('Négative')">+ Ajouter une habitude</button>
+      </div>
+    </div>
+
+    <!-- NEUTRES -->
+    <div class="column neu-col">
+      <div class="col-header">
+        <div class="col-title">
+          <div class="col-dot"></div>
+          <div class="col-name">Neutres</div>
+        </div>
+        <div class="col-score-badge" id="col-score-neu">0</div>
+      </div>
+      <div class="col-progress"><div class="col-progress-fill" id="prog-neu" style="width:0%"></div></div>
+      <div class="habits-list" id="list-neu"></div>
+      <div class="col-footer">
+        <button class="add-btn" onclick="openModal('Neutre')">+ Ajouter une habitude</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="view-history">
+    <div class="history-header">
+      <div class="history-title">Mémoire des jours</div>
+    </div>
+    <div class="history-stats">
+      <div class="stat-card">
+        <div class="stat-label">Jours enregistrés</div>
+        <div class="stat-value" id="hist-days">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Moyenne hebdo.</div>
+        <div class="stat-value" id="hist-week-avg">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Moyenne mensuelle</div>
+        <div class="stat-value" id="hist-month-avg">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Meilleur jour</div>
+        <div class="stat-value" id="hist-best">—</div>
+      </div>
+    </div>
+    <div class="history-days" id="history-list"></div>
+  </div>
+
+  <!-- CHART -->
+  <div id="view-chart">
+    <div class="chart-section">
+      <div class="chart-title">Courbe de progression — 30 derniers jours</div>
+      <canvas id="myChart" height="80"></canvas>
+    </div>
+    <div class="chart-section">
+      <div class="chart-title">Radar des domaines</div>
+      <canvas id="radarChart" height="120"></canvas>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Nouvelle habitude</div>
+    <div class="form-group">
+      <label class="form-label">Nom de l'habitude</label>
+      <input type="text" class="form-input" id="inp-name" placeholder="ex. Lecture 30 min">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-select" id="inp-type">
+          <option value="Positive">Positive</option>
+          <option value="Négative">Négative</option>
+          <option value="Neutre">Neutre</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fréquence</label>
+        <select class="form-select" id="inp-freq">
+          <option value="quotidienne">Quotidienne</option>
+          <option value="hebdomadaire">Hebdomadaire</option>
+          <option value="libre">Libre</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Pondération (1–10)</label>
+      <input type="number" class="form-input" id="inp-weight" min="1" max="10" value="5" placeholder="5">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Annuler</button>
+      <button class="btn-primary" onclick="saveHabit()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let state = JSON.parse(localStorage.getItem('kairos_state') || 'null') || {
+  habits: [],
+  history: {},
+  record: null,
+  streak: 0,
+  lastSave: null
+};
+
+let editingId = null;
+let lineChart = null;
+let radar = null;
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+const todayKey = () => new Date().toISOString().slice(0,10);
+const uid = () => Math.random().toString(36).slice(2,10);
+const save = () => localStorage.setItem('kairos_state', JSON.stringify(state));
+
+function notify(msg) {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 2500);
+}
+
+// ─── DATE ─────────────────────────────────────────────────────────────────────
+function updateDate() {
+  const d = new Date();
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('header-date').textContent = d.toLocaleDateString('fr-FR', opts);
+}
+
+// ─── CHECK DAY RESET ──────────────────────────────────────────────────────────
+function checkDayReset() {
+  const today = todayKey();
+  if (state.lastSave && state.lastSave !== today) {
+    // Save yesterday's data to history
+    const yScore = computeScore();
+    state.history[state.lastSave] = {
+      score: yScore.total,
+      posScore: yScore.pos,
+      negScore: yScore.neg,
+      habits: state.habits.map(h => ({ name:h.name, done: h.done, type: h.type }))
+    };
+    // Reset habits
+    state.habits.forEach(h => h.done = false);
+    // Update streak & record
+    if (yScore.total > (state.record || -Infinity)) {
+      state.record = yScore.total;
+    }
+    save();
+  }
+  state.lastSave = today;
+  save();
+}
+
+// ─── SCORE ────────────────────────────────────────────────────────────────────
+function computeScore() {
+  let pos = 0, neg = 0, neu = 0;
+  state.habits.forEach(h => {
+    if (!h.done) return;
+    if (h.type === 'Positive') pos += h.weight;
+    else if (h.type === 'Négative') neg += h.weight;
+    else neu += h.weight;
+  });
+  return { pos, neg, neu, total: pos - neg + neu };
+}
+
+function updateScores() {
+  const s = computeScore();
+  document.getElementById('score-pos').textContent = '+' + s.pos;
+  document.getElementById('score-neg').textContent = '-' + s.neg;
+  document.getElementById('score-total').textContent = (s.total > 0 ? '+' : '') + s.total;
+  document.getElementById('col-score-pos').textContent = '+' + s.pos;
+  document.getElementById('col-score-neg').textContent = '-' + s.neg;
+  document.getElementById('col-score-neu').textContent = s.neu;
+
+  // Progress bars
+  const posHabits = state.habits.filter(h => h.type === 'Positive');
+  const negHabits = state.habits.filter(h => h.type === 'Négative');
+  const neuHabits = state.habits.filter(h => h.type === 'Neutre');
+  const pct = (arr) => arr.length ? Math.round(arr.filter(h=>h.done).length / arr.length * 100) : 0;
+  document.getElementById('prog-pos').style.width = pct(posHabits) + '%';
+  document.getElementById('prog-neg').style.width = pct(negHabits) + '%';
+  document.getElementById('prog-neu').style.width = pct(neuHabits) + '%';
+
+  // Discipline index
+  const total = state.habits.length;
+  const donePos = state.habits.filter(h=>h.type==='Positive'&&h.done).length;
+  const doneNeg = state.habits.filter(h=>h.type==='Négative'&&!h.done).length; // avoid neg = good
+  const disc = total ? Math.round(((donePos + doneNeg) / Math.max(total,1)) * 100) : 0;
+  document.getElementById('disc-pct').textContent = disc + '%';
+  const arc = 201 - (201 * disc / 100);
+  document.getElementById('disc-arc').style.strokeDashoffset = arc;
+  const labels = ['En attente...','Fragile','Régulier','Solide','Vertueux','Exceptionnel'];
+  document.getElementById('disc-label').textContent = labels[Math.min(Math.floor(disc/20), 5)];
+
+  // Record
+  const rec = state.record;
+  document.getElementById('record-score').textContent = rec !== null ? (rec > 0 ? '+' : '') + rec : '—';
+
+  // Streak
+  renderStreak();
+}
+
+function renderStreak() {
+  const bar = document.getElementById('streak-bar');
+  bar.innerHTML = '';
+  const days = computeStreak();
+  for (let i = 0; i < 7; i++) {
+    const d = document.createElement('div');
+    d.className = 'streak-dot' + (i < days ? ' on' : '');
+    bar.appendChild(d);
+  }
+}
+
+function computeStreak() {
+  let streak = 0;
+  const today = todayKey();
+  const keys = Object.keys(state.history).sort().reverse();
+  for (const k of keys) {
+    if (state.history[k].score > 0) streak++;
+    else break;
+  }
+  // If today's score is positive, count it
+  const todayScore = computeScore().total;
+  if (todayScore > 0) streak++;
+  return Math.min(streak, 7);
+}
+
+// ─── RENDER HABITS ────────────────────────────────────────────────────────────
+function renderHabits() {
+  const types = { 'Positive': 'pos', 'Négative': 'neg', 'Neutre': 'neu' };
+  Object.entries(types).forEach(([type, id]) => {
+    const list = document.getElementById('list-' + id);
+    const filtered = state.habits.filter(h => h.type === type);
+    list.innerHTML = '';
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">◌</div>Aucune habitude</div>`;
+      return;
+    }
+    filtered.forEach(h => {
+      const item = document.createElement('div');
+      item.className = 'habit-item' + (h.done ? ' done' : '');
+      item.innerHTML = `
+        <div class="habit-check">${h.done ? '✓' : ''}</div>
+        <div class="habit-info">
+          <div class="habit-name">${h.name}</div>
+          <div class="habit-meta">${h.freq} · ×${h.weight}</div>
+        </div>
+        <div class="habit-weight">${type==='Négative'?'-':'+'}${h.weight}</div>
+        <div class="habit-actions" onclick="event.stopPropagation()">
+          <button class="habit-btn edit" onclick="editHabit('${h.id}')" title="Modifier">✎</button>
+          <button class="habit-btn" onclick="deleteHabit('${h.id}')" title="Supprimer">✕</button>
+        </div>
+      `;
+      item.addEventListener('click', () => toggleHabit(h.id));
+      list.appendChild(item);
+    });
+  });
+  updateScores();
+}
+
+// ─── TOGGLE ───────────────────────────────────────────────────────────────────
+function toggleHabit(id) {
+  const h = state.habits.find(x => x.id === id);
+  if (!h) return;
+  h.done = !h.done;
+  save();
+  renderHabits();
+  if (h.done) {
+    const s = computeScore();
+    if (s.total > (state.record || -Infinity)) {
+      state.record = s.total;
+      notify('🏆 Nouveau record personnel !');
+    } else {
+      notify(`✓ ${h.name} accompli${h.type==='Négative'?' (évité)':''}`);
+    }
+  }
+  save();
+}
+
+// ─── MODAL ────────────────────────────────────────────────────────────────────
+function openModal(type = 'Positive', id = null) {
+  editingId = id;
+  const overlay = document.getElementById('modal-overlay');
+  const title = document.getElementById('modal-title');
+  document.getElementById('inp-type').value = type;
+
+  if (id) {
+    const h = state.habits.find(x => x.id === id);
+    title.textContent = 'Modifier l\'habitude';
+    document.getElementById('inp-name').value = h.name;
+    document.getElementById('inp-type').value = h.type;
+    document.getElementById('inp-freq').value = h.freq;
+    document.getElementById('inp-weight').value = h.weight;
+  } else {
+    title.textContent = 'Nouvelle habitude';
+    document.getElementById('inp-name').value = '';
+    document.getElementById('inp-weight').value = '5';
+    document.getElementById('inp-freq').value = 'quotidienne';
+  }
+  overlay.classList.add('open');
+  setTimeout(() => document.getElementById('inp-name').focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  editingId = null;
+}
+
+function saveHabit() {
+  const name = document.getElementById('inp-name').value.trim();
+  const type = document.getElementById('inp-type').value;
+  const freq = document.getElementById('inp-freq').value;
+  const weight = parseInt(document.getElementById('inp-weight').value) || 5;
+  if (!name) { notify('⚠ Entrez un nom'); return; }
+
+  if (editingId) {
+    const h = state.habits.find(x => x.id === editingId);
+    Object.assign(h, { name, type, freq, weight });
+    notify('Habitude modifiée');
+  } else {
+    state.habits.push({ id: uid(), name, type, freq, weight, done: false });
+    notify('Habitude ajoutée');
+  }
+  save();
+  renderHabits();
+  closeModal();
+}
+
+function editHabit(id) { openModal(null, id); }
+
+function deleteHabit(id) {
+  if (!confirm('Supprimer cette habitude ?')) return;
+  state.habits = state.habits.filter(x => x.id !== id);
+  save();
+  renderHabits();
+  notify('Habitude supprimée');
+}
+
+// ─── VIEWS ────────────────────────────────────────────────────────────────────
+function switchView(v) {
+  ['dashboard','history','chart'].forEach(id => {
+    document.getElementById('view-' + id).style.display = 'none';
+    document.querySelectorAll('.tab-btn')[{dashboard:0,history:1,chart:2}[id]].classList.remove('active');
+  });
+  document.getElementById('view-' + v).style.display = v === 'dashboard' ? 'grid' : 'block';
+  document.querySelectorAll('.tab-btn')[{dashboard:0,history:1,chart:2}[v]].classList.add('active');
+
+  if (v === 'history') renderHistory();
+  if (v === 'chart') renderChart();
+}
+
+// ─── HISTORY ─────────────────────────────────────────────────────────────────
+function renderHistory() {
+  const keys = Object.keys(state.history).sort().reverse();
+  document.getElementById('hist-days').textContent = keys.length;
+
+  const scores = keys.map(k => state.history[k].score);
+  const avg = arr => arr.length ? Math.round(arr.reduce((a,b)=>a+b,0)/arr.length) : null;
+
+  const week = scores.slice(0,7);
+  const month = scores.slice(0,30);
+  document.getElementById('hist-week-avg').textContent = avg(week) !== null ? (avg(week)>0?'+':'')+avg(week) : '—';
+  document.getElementById('hist-month-avg').textContent = avg(month) !== null ? (avg(month)>0?'+':'')+avg(month) : '—';
+  const best = scores.length ? Math.max(...scores) : null;
+  document.getElementById('hist-best').textContent = best !== null ? (best>0?'+':'')+best : '—';
+
+  const list = document.getElementById('history-list');
+  list.innerHTML = '';
+
+  if (!keys.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">◌</div>Aucun historique — commencez aujourd\'hui</div>';
+    return;
+  }
+
+  const maxScore = Math.max(...scores.map(Math.abs), 1);
+
+  keys.forEach(k => {
+    const d = state.history[k];
+    const pct = Math.abs(d.score) / maxScore * 100;
+    const color = d.score > 0 ? 'var(--pos2)' : d.score < 0 ? 'var(--neg2)' : 'var(--neu2)';
+    const doneCount = d.habits ? d.habits.filter(h=>h.done).length : '?';
+    const totalCount = d.habits ? d.habits.length : '?';
+
+    const row = document.createElement('div');
+    row.className = 'history-day';
+    row.innerHTML = `
+      <div class="hist-date">${new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</div>
+      <div class="hist-score" style="color:${color}">${d.score>0?'+':''}${d.score}</div>
+      <div class="hist-bar"><div class="hist-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+      <div class="hist-habits">${doneCount}/${totalCount} fait</div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+// ─── CHART ───────────────────────────────────────────────────────────────────
+function renderChart() {
+  const keys = Object.keys(state.history).sort().slice(-30);
+  const labels = keys.map(k => new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}));
+  const scores = keys.map(k => state.history[k].score);
+
+  // Also add today
+  const todayScore = computeScore().total;
+  if (todayScore !== 0 || scores.length) {
+    labels.push('Auj.');
+    scores.push(todayScore);
+  }
+
+  const ctx = document.getElementById('myChart').getContext('2d');
+  if (lineChart) lineChart.destroy();
+
+  lineChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        data: scores,
+        borderColor: 'rgba(201,168,76,0.8)',
+        backgroundColor: 'rgba(201,168,76,0.08)',
+        borderWidth: 2,
+        tension: 0.4,
+        fill: true,
+        pointBackgroundColor: scores.map(s => s > 0 ? '#6fd4aa' : s < 0 ? '#e08888' : '#a0a0e0'),
+        pointRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#9890b0', font: { family: 'JetBrains Mono', size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { ticks: { color: '#9890b0', font: { family: 'JetBrains Mono', size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: 'transparent' } }
+      }
+    }
+  });
+
+  // Radar: domains from habit names (simple keyword detection)
+  const domains = { Discipline: 0, Santé: 0, Savoir: 0, Social: 0, Spirituel: 0 };
+  const kwMap = {
+    Discipline: ['sport','exercice','réveil','médita','prière','discipline','gym','course','marche'],
+    Santé: ['santé','manger','dormir','eau','sommeil','nutrition','régime','jeûne'],
+    Savoir: ['lecture','livre','étude','apprendre','formation','cours','lire','noter','journal'],
+    Social: ['famille','ami','social','réseau','sortir','appel','discuter','médias'],
+    Spirituel: ['spirituel','médita','gratitude','dieu','prière','réflexion','introspection']
+  };
+
+  state.habits.filter(h=>h.type==='Positive').forEach(h => {
+    const lower = h.name.toLowerCase();
+    Object.entries(kwMap).forEach(([dom, kws]) => {
+      if (kws.some(k => lower.includes(k))) domains[dom] += h.weight;
+    });
+    // Fallback
+    if (!Object.entries(kwMap).some(([_, kws]) => kws.some(k => lower.includes(k)))) {
+      domains.Discipline += h.weight * 0.3;
+    }
+  });
+
+  const radarCtx = document.getElementById('radarChart').getContext('2d');
+  if (radar) radar.destroy();
+
+  radar = new Chart(radarCtx, {
+    type: 'radar',
+    data: {
+      labels: Object.keys(domains),
+      datasets: [{
+        data: Object.values(domains),
+        borderColor: 'rgba(201,168,76,0.8)',
+        backgroundColor: 'rgba(201,168,76,0.1)',
+        borderWidth: 2,
+        pointBackgroundColor: '#c9a84c',
+        pointRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        r: {
+          ticks: { color: '#9890b0', font: { size: 9, family: 'JetBrains Mono' }, backdropColor: 'transparent' },
+          grid: { color: 'rgba(255,255,255,0.06)' },
+          angleLines: { color: 'rgba(255,255,255,0.06)' },
+          pointLabels: { color: '#9890b0', font: { size: 10, family: 'Cormorant Garamond' } }
+        }
+      }
+    }
+  });
+}
+
+// ─── KEYBOARD ─────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && document.getElementById('modal-overlay').classList.contains('open')) saveHabit();
+});
+
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+});
+
+// ─── SEED DATA ────────────────────────────────────────────────────────────────
+function seedIfEmpty() {
+  if (state.habits.length === 0) {
+    const seeds = [
+      { name: 'Lecture 30 min', type: 'Positive', freq: 'quotidienne', weight: 5 },
+      { name: 'Sport / Exercice', type: 'Positive', freq: 'quotidienne', weight: 7 },
+      { name: 'Journal / Réflexion', type: 'Positive', freq: 'quotidienne', weight: 4 },
+      { name: 'Réseaux sociaux excessifs', type: 'Négative', freq: 'quotidienne', weight: 6 },
+      { name: 'Regarder TV', type: 'Neutre', freq: 'libre', weight: 1 },
+    ];
+    seeds.forEach(s => state.habits.push({ id: uid(), ...s, done: false }));
+    save();
+  }
+}
+
+// ─── SERVICE WORKER ───────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+updateDate();
+checkDayReset();
+seedIfEmpty();
+renderHabits();
+</script>
+</body>
+</html>
